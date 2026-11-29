@@ -4,6 +4,11 @@ Home Assistant 2026.11 replaced HACS with the built-in **Marketplace**. Its cata
 `hacs/default` repository, and getting in still works with a pull request there. The review queue is long
 (the docs say "months"); until then people install Gunkly with **Add from link** (see the README).
 
+**Status:** submitted 2026-11-29 as https://github.com/hacs/default/pull/15252 (release v0.4.1; checks
+re-verified that day: HACS action "All (10) checks passed", hassfest without warnings). After the merge:
+drop "Not listed yet? Add from link" from the README, the website's Home Assistant page and the in-app
+Settings, Integrations, Home Assistant card wording if it says the same.
+
 ## Checks (all must pass; ignored checks are not accepted)
 
 - [x] Public repository, not archived, issues enabled, description and topics set.
@@ -14,7 +19,8 @@ Home Assistant 2026.11 replaced HACS with the built-in **Marketplace**. Its cata
 - [x] Brand: `custom_components/gunkly/brand/icon.png` (see `brands.md`).
 - [x] License recognised by GitHub and OSI approved: AGPL-3.0.
 - [x] `validate.yml` runs the HACS action (`category: integration`, no `ignore`) and hassfest; both green
-      with no warnings. The catalog runs the same `ghcr.io/hacs/action:main` image and fails new additions
+      with no warnings. The pinned `hacs/action` (tag 22.5.0) is only a wrapper around the
+      `ghcr.io/hacs/action:main` image, the same image the catalog runs, and fails new additions
       on any hassfest `[BRAND_IMAGES]` warning.
 - [x] The entry sorts with `str.casefold` (their `scripts/is_sorted.py`): between
       `nextcode4u/Nightwave-UI---Home-Assistant` and `nexusplan-io/nexusplan-ha`.
@@ -41,9 +47,10 @@ Home Assistant 2026.11 replaced HACS with the built-in **Marketplace**. Its cata
 
 ## Links for the PR template
 
-- Current release: https://github.com/NexusBetweenVoids/gunkly-homeassistant/releases/latest
-- HACS action run (without ignore) and hassfest run: the latest green "Validate" run,
-  https://github.com/NexusBetweenVoids/gunkly-homeassistant/actions/workflows/validate.yml
+- Current release: link the tag (`/releases/tag/vX.Y.Z`), not `/releases/latest`.
+- HACS action and hassfest: link the two **job** URLs of a green "Validate" run that finished before the
+  release was created (the template asks for a release made after validation), e.g. run 46022721011 for v0.4.1.
+- PR title, as other additions: `Adds new integration [NexusBetweenVoids/gunkly-homeassistant]`.
 
 ## PR description draft
 
