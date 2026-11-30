@@ -11,20 +11,18 @@ A Home Assistant custom integration for [Gunkly](https://github.com/NexusBetween
 - **actions** to complete, snooze or skip a chore from automations,
 - a **`gunkly_chore_overdue` event** when a chore becomes overdue.
 
-It uses only Home Assistant's own HTTP client; there are no extra Python dependencies. Requires Home Assistant 2026.10 or newer.
-
-<!-- Screenshots to add: to-do card, household device page, calendar card, config flow -->
+It uses only Home Assistant's own HTTP client; there are no extra Python dependencies. Requires Home Assistant 2026.10 or newer and Gunkly 0.5.3 or newer (older servers lack areas, turns and reminder times).
 
 ## Installation
 
 [![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=NexusBetweenVoids&repository=gunkly-homeassistant&category=integration)
 
-The button opens this repository in the **Marketplace** (Home Assistant 2026.11 and newer) or in **HACS** (older versions). If Gunkly is not listed there yet, it offers to add it. Then download it and restart Home Assistant.
+The button opens this repository in the **Marketplace** (Home Assistant 2026.11 and newer) or in **HACS** (older versions) and offers to add it. Then download it and restart Home Assistant.
 
 ### Marketplace (Home Assistant 2026.11 and newer)
 
 1. Go to **Settings, Marketplace** and search for **Gunkly**.
-2. Not listed yet? Select **Add from link** (upper-right corner), enter `NexusBetweenVoids/gunkly-homeassistant` and select **Add**. Adding a repository needs the Marketplace's GitHub connection.
+2. Not listed yet (the catalog entry is still in review)? Select **Add from link** (upper-right corner), enter `NexusBetweenVoids/gunkly-homeassistant` and select **Add**. This needs the Marketplace's GitHub connection.
 3. Download it and restart Home Assistant.
 
 ### HACS (Home Assistant 2026.10 and older)
@@ -41,7 +39,7 @@ Copy `custom_components/gunkly` from this repository into the `custom_components
 
 ## Create an API token in Gunkly
 
-Gunkly 0.5.2 and newer: **Settings, Integrations, Home Assistant** walks you through all of this, with a button that opens your Home Assistant (via My Home Assistant) to install the integration from the Marketplace (or HACS), and **Create a key for Home Assistant**, which prefills the token below and shows the server address to paste next to an **Add to Home Assistant** button. Older versions: open **Account, Integrations**.
+**Settings, Integrations, Home Assistant** in Gunkly walks you through all of this: a button that opens the integration in your Home Assistant, then **Create a key for Home Assistant**, which creates the token below and shows it with the server address next to an **Add to Home Assistant** button. By hand:
 
 1. In Gunkly open **Settings, Integrations** and create a token (step-up verification is required).
 2. Pick the households the token may access.
@@ -66,17 +64,17 @@ A token acts with its owner's role in each household, so a household where you a
 
 ### Removal
 
-Delete the integration from **Settings, Devices & services**, then (optionally) revoke the token in Gunkly under Settings, Integrations (Account, Integrations before 0.5.2). Nothing else is stored.
+Delete the integration from **Settings, Devices & services**, then (optionally) revoke the token in Gunkly under Settings, Integrations. Nothing else is stored.
 
 ## Entities (per household)
 
 | Entity | Description |
 | --- | --- |
-| `todo.<household>_chores` | Overdue, today and this-week chores (plus later ones if enabled), earliest due first, with due date (and time, for chores with a reminder time; Gunkly 0.5.3 or newer) and notes; the description starts with the chore's area (Gunkly 0.5.1 or newer, when the household uses areas) and, for chores that take turns, whose turn it is (Gunkly 0.5 or newer). Checking an item completes the chore and changing its due date snoozes it to that date (both need `chores:complete`); renaming an item renames the chore (needs `chores:write`). Adding an item creates a one-off chore due that day, today by default (needs `chores:write`). Items cannot be deleted or reordered. Without the scopes the list is read-only. |
+| `todo.<household>_chores` | Overdue, today and this-week chores (plus later ones if enabled), earliest due first, with due date (and time, for chores with a reminder time) and notes; the description starts with the chore's area (when the household uses areas) and, for chores that take turns, whose turn it is. Checking an item completes the chore and changing its due date snoozes it to that date (both need `chores:complete`); renaming an item renames the chore (needs `chores:write`). Adding an item creates a one-off chore due that day, today by default (needs `chores:write`). Items cannot be deleted or reordered. Without the scopes the list is read-only. |
 | `sensor.<household>_overdue_chores` | Number of overdue chores; attribute `chores` lists their names, `turns` maps each chore that takes turns to whose turn it is, `areas` maps each chore with an area to the area name, `reminder_times` maps each chore with a reminder time to it (`HH:MM`, the household's time zone). |
 | `sensor.<household>_chores_due_today` | Number of chores due today; attributes `chores`, `turns`, `areas` and `reminder_times` as above. |
 | `sensor.<household>_next_chore_due` | Date of the earliest due active chore (overdue chores count, paused ones do not); attributes `chore_id`, `chore_name`, `turn_name` (whose turn it is, if the chore takes turns), `area` (its area name or empty), `reminder_time` (`HH:MM` or empty). |
-| `calendar.<household>_chores` | Chore occurrences (paused chores are left out while they are paused). A chore with a reminder time (Gunkly 0.5.3 or newer) is a 30-minute event starting at that time in the household's time zone, so a calendar trigger fires when the reminder does; other chores are all-day events. Ranges longer than Gunkly's 62-day limit are fetched in several requests. Events have the chore's area as their location. |
+| `calendar.<household>_chores` | Chore occurrences (paused chores are left out while they are paused). A chore with a reminder time is a 30-minute event starting at that time in the household's time zone, so a calendar trigger fires when the reminder does; other chores are all-day events. Ranges longer than Gunkly's 62-day limit are fetched in several requests. Events have the chore's area as their location. |
 
 ## Actions
 
