@@ -1,7 +1,9 @@
 # Gunkly for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![Validate](https://github.com/NexusBetweenVoids/gunkly-homeassistant/actions/workflows/validate.yml/badge.svg)](https://github.com/NexusBetweenVoids/gunkly-homeassistant/actions/workflows/validate.yml)
 [![Tests](https://github.com/NexusBetweenVoids/gunkly-homeassistant/actions/workflows/tests.yml/badge.svg)](https://github.com/NexusBetweenVoids/gunkly-homeassistant/actions/workflows/tests.yml)
+<!-- ha-marketplace:exclude-end -->
 
 A Home Assistant custom integration for [Gunkly](https://github.com/NexusBetweenVoids/gunkly), the self-hosted recurring-chore tracker. It polls your Gunkly server (local polling, default every 60 seconds) and gives each household:
 
@@ -13,6 +15,7 @@ A Home Assistant custom integration for [Gunkly](https://github.com/NexusBetween
 
 It uses only Home Assistant's own HTTP client; there are no extra Python dependencies. Requires Home Assistant 2026.10 or newer and Gunkly 0.5.3 or newer (older servers lack areas, turns and reminder times).
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 [![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=NexusBetweenVoids&repository=gunkly-homeassistant&category=integration)
@@ -36,6 +39,7 @@ Installed through HACS before upgrading to 2026.11? It stays installed and keeps
 ### Manual
 
 Copy `custom_components/gunkly` from this repository into the `custom_components` folder of your Home Assistant configuration and restart.
+<!-- ha-marketplace:exclude-end -->
 
 ## Create an API token in Gunkly
 
@@ -168,6 +172,7 @@ automation:
           note: Marked by Home Assistant
 ```
 
+<!-- ha-marketplace:exclude-start -->
 ## Development
 
 ```sh
@@ -176,6 +181,7 @@ uv venv && uv pip install -r requirements_test.txt
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/mypy custom_components
 ```
+<!-- ha-marketplace:exclude-end -->
 
 ## License
 

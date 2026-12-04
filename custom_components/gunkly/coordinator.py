@@ -9,6 +9,7 @@ from datetime import date, datetime, time, timedelta, tzinfo
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ServiceValidationError
+from homeassistant.helpers import update_coordinator
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -20,6 +21,7 @@ from .api import (
     GunklyConnectionError,
     GunklyError,
     GunklyRateLimitError,
+    GunklyUnreachableError,
     TokenInfo,
 )
 from .const import (
@@ -30,6 +32,11 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Logged at info instead of error while Gunkly is unreachable (Home Assistant 2026.12+).
+_UpdateFailedUnreachable: type[UpdateFailed] = getattr(
+    update_coordinator, "UpdateFailedUnreachable", UpdateFailed
+)
 
 AREA_REFRESH = 30  # polls between area name refreshes (30 min at the default interval)
 AREA_RETRY = 5  # polls before refetching for an area id that is not known yet
@@ -88,6 +95,12 @@ class GunklyCoordinator(DataUpdateCoordinator[GunklyData]):
                 translation_domain=DOMAIN,
                 translation_key="rate_limited",
                 retry_after=err.retry_after,
+            ) from err
+        except GunklyUnreachableError as err:
+            raise _UpdateFailedUnreachable(
+                translation_domain=DOMAIN,
+                translation_key="cannot_connect",
+                translation_placeholders={"error": str(err)},
             ) from err
         except GunklyConnectionError as err:
             raise UpdateFailed(

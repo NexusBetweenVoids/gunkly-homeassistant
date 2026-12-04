@@ -8,6 +8,10 @@
     "@NexusBetweenVoids"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud",
+    "network"
+  ],
   "documentation": "https://github.com/NexusBetweenVoids/gunkly-homeassistant",
   "integration_type": "service",
   "iot_class": "local_polling",

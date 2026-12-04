@@ -21,6 +21,12 @@ STATUS_PAUSED = "paused"
 ACTIVE_STATUSES = frozenset({STATUS_OVERDUE, STATUS_TODAY, STATUS_THIS_WEEK, STATUS_LATER})
 
 
+# A proxy in front of Gunkly answers these when Gunkly itself is down or restarting.
+_GATEWAY_ERRORS = frozenset(
+    {HTTPStatus.BAD_GATEWAY, HTTPStatus.SERVICE_UNAVAILABLE, HTTPStatus.GATEWAY_TIMEOUT}
+)
+
+
 class GunklyError(Exception):
     """Base class for Gunkly API errors."""
 
@@ -31,6 +37,10 @@ class GunklyAuthError(GunklyError):
 
 class GunklyConnectionError(GunklyError):
     """The server could not be reached or answered with a server error."""
+
+
+class GunklyUnreachableError(GunklyConnectionError):
+    """The server could not be reached: network error, timeout or gateway error (502-504)."""
 
 
 class GunklyRateLimitError(GunklyConnectionError):
@@ -225,6 +235,8 @@ class GunklyClient:
                     except ValueError:
                         retry = None
                     raise GunklyRateLimitError(retry)
+                if resp.status in _GATEWAY_ERRORS:
+                    raise GunklyUnreachableError(f"server error {resp.status}")
                 if resp.status >= HTTPStatus.INTERNAL_SERVER_ERROR:
                     raise GunklyConnectionError(f"server error {resp.status}")
                 if resp.status >= HTTPStatus.BAD_REQUEST:
@@ -242,7 +254,7 @@ class GunklyClient:
                     return None
                 return await resp.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise GunklyConnectionError(str(err)) from err
+            raise GunklyUnreachableError(str(err) or type(err).__name__) from err
         except ValueError as err:  # invalid JSON
             raise GunklyConnectionError("invalid JSON in response") from err
 
