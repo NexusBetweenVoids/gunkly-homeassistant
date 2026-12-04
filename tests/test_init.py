@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import (
+from homeassistant.helpers import update_coordinator
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_capture_events,
     async_fire_time_changed,
 )
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gunkly.const import CONF_POLL_INTERVAL, EVENT_CHORE_OVERDUE
 
@@ -91,6 +94,43 @@ async def test_update_failure_marks_unavailable_then_recovers(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert hass.states.get("todo.home_chores").state == "3"
+
+
+# UpdateFailedUnreachable (logged at info) exists from Home Assistant 2026.12; before that an
+# unreachable server is logged at error like any other failure.
+UNREACHABLE_LEVEL = (
+    logging.INFO if hasattr(update_coordinator, "UpdateFailedUnreachable") else logging.ERROR
+)
+
+
+@pytest.mark.parametrize(
+    ("failure", "level"),
+    [
+        ({"exc": TimeoutError}, UNREACHABLE_LEVEL),
+        ({"status": 502}, UNREACHABLE_LEVEL),
+        ({"status": 500}, logging.ERROR),
+    ],
+)
+async def test_update_failure_log_level(
+    hass: HomeAssistant,
+    setup,
+    mock_api: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+    failure: dict,
+    level: int,
+) -> None:
+    """An unreachable server is logged at info, a server error at error."""
+    await setup()
+    mock_api.clear_requests()
+    mock_api.get(f"{API}/households/hh1/chores", **failure)
+    caplog.clear()
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("todo.home_chores").state == "unavailable"
+    failures = [r for r in caplog.records if "Cannot reach Gunkly" in r.getMessage()]
+    assert [r.levelno for r in failures] == [level]
 
 
 async def test_poll_interval_option(hass: HomeAssistant, entry: MockConfigEntry, setup) -> None:

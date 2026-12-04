@@ -3,13 +3,16 @@ name: Tests
 on:
   push:
   pull_request:
+  # Weekly, so a new Home Assistant beta or a stale dependency shows up without a push.
+  schedule:
+    - cron: "0 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  pytest:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,4 +25,28 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy custom_components
+
+  pytest:
+    name: pytest (${{ matrix.ha }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # oldest: the oldest Home Assistant pytest-homeassistant supports (2026.11).
+        # pinned: the version in requirements_test.txt, kept current by Dependabot.
+        # beta: the newest release including betas, as early warning.
+        ha: [oldest, pinned, beta]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt
+      - if: matrix.ha == 'oldest'
+        run: pip install pytest-homeassistant==2026.11.3
+      - if: matrix.ha == 'beta'
+        run: pip install --upgrade --pre pytest-homeassistant
+      - run: python -c "from homeassistant.const import __version__; print('Home Assistant', __version__)"
       - run: pytest --cov=custom_components.gunkly --cov-report=term-missing

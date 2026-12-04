@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gunkly.api import (
     GunklyApiError,
@@ -13,6 +13,7 @@ from custom_components.gunkly.api import (
     GunklyClient,
     GunklyConnectionError,
     GunklyRateLimitError,
+    GunklyUnreachableError,
     normalize_url,
 )
 
@@ -55,8 +56,19 @@ async def test_error_mapping(client: GunklyClient, aioclient_mock: AiohttpClient
     aioclient_mock.clear_requests()
 
     aioclient_mock.get(f"{API}/households/a/chores", exc=TimeoutError)
-    with pytest.raises(GunklyConnectionError):
+    with pytest.raises(GunklyUnreachableError):
         await client.get_chores("a")
+    aioclient_mock.clear_requests()
+
+    aioclient_mock.get(f"{API}/households/a/chores", status=503)
+    with pytest.raises(GunklyUnreachableError):
+        await client.get_chores("a")
+    aioclient_mock.clear_requests()
+
+    aioclient_mock.get(f"{API}/households/a/chores", status=500)
+    with pytest.raises(GunklyConnectionError) as server:
+        await client.get_chores("a")
+    assert not isinstance(server.value, GunklyUnreachableError)
     aioclient_mock.clear_requests()
 
     aioclient_mock.get(f"{API}/households/a/chores", text="<html>")

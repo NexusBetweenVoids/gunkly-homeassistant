@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gunkly.const import CONF_TOKEN, CONF_URL, DOMAIN
 
@@ -71,11 +71,6 @@ HOUSEHOLD = {
     "areasEnabled": True,
 }
 AREAS = [{"id": "a1", "name": "Kitchen"}, {"id": "a2", "name": "Garden"}]
-
-
-@pytest.fixture(autouse=True)
-def _enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Allow loading custom_components."""
 
 
 @pytest.fixture
