@@ -6,7 +6,7 @@ rules:
   appropriate-polling: done  # 60 s default, 30-3600 s option, 429 Retry-After honoured
   brands:
     status: done
-    comment: Images ship in custom_components/gunkly/brand (verified in HA 2026.10); also prepared for the brands repo.
+    comment: Images ship in custom_components/gunkly/brand (verified in HA 2026.10); no brands-repo PR needed (docs/submission/brands.md).
   common-modules: done
   config-flow-test-coverage: done
   config-flow: done
