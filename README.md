@@ -25,14 +25,12 @@ The button opens this repository in the **Marketplace** (Home Assistant 2026.11 
 ### Marketplace (Home Assistant 2026.11 and newer)
 
 1. Go to **Settings, Marketplace** and search for **Gunkly**.
-2. Not listed yet (the catalog entry is still in review)? Select **Add from link** (upper-right corner), enter `NexusBetweenVoids/gunkly-homeassistant` and select **Add**. This needs the Marketplace's GitHub connection.
-3. Download it and restart Home Assistant.
+2. Download it and restart Home Assistant.
 
 ### HACS (Home Assistant 2026.10 and older)
 
-1. In HACS open the three-dot menu, then **Custom repositories**.
-2. Add `https://github.com/NexusBetweenVoids/gunkly-homeassistant` with type **Integration**.
-3. Search for **Gunkly**, download it and restart Home Assistant.
+1. In HACS search for **Gunkly**.
+2. Download it and restart Home Assistant.
 
 Installed through HACS before upgrading to 2026.11? It stays installed and keeps receiving updates through the Marketplace.
 
