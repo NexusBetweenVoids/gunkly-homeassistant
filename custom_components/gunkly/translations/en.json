@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Gunkly",
-        "description": "Create an API token in Gunkly under Account, Integrations, then enter your server address and the token.",
+        "description": "Create an API token in Gunkly under Settings, Integrations, then enter your server address and the token.",
         "data": {
           "url": "URL",
           "token": "API token"
@@ -15,7 +15,7 @@
       },
       "reauth_confirm": {
         "title": "Reauthenticate Gunkly",
-        "description": "The API token for {url} was rejected. Create a new token in Gunkly under Account, Integrations and enter it here.",
+        "description": "The API token for {url} was rejected. Create a new token in Gunkly under Settings, Integrations and enter it here.",
         "data": {
           "token": "API token"
         }
